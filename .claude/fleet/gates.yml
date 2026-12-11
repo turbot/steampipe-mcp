@@ -10,7 +10,9 @@
 #
 # Left out, on purpose:
 # - `npm test`: package.json has no test script and the repo has no test suite yet.
-#   When one lands, add a check that runs it and make `code` show `test`.
+#   For that reason `code` and `deps` show `output` and owe no fail-first (`failfirst: none`).
+#   When a suite lands, add a check that runs it, make `code` show `test`, and drop
+#   its `failfirst: none`.
 # - a separate typecheck (`npx tsc --noEmit`): it passes, but `build` runs the same
 #   `tsc` on the same tsconfig.json, so a second check would only repeat it.
 # - any check that calls a tool: every tool queries a live Steampipe database.
@@ -48,10 +50,12 @@ kinds:
     paths: ["src/**", "tsconfig.json"]
     checks: [build, smoke]
     show: [output]          # the smoke output, or a command's output that proves the change
+    failfirst: none         # no test suite to show red yet (see the top of this file)
   deps:
     paths: ["package.json", "package-lock.json"]
     checks: [build, smoke]
     show: [output]
+    failfirst: none
   docs:                     # prose, licence, ignore rules and the fleet's own files
     paths: ["**/*.md", "LICENSE", ".gitignore", ".claude/**"]
     show: [none]
