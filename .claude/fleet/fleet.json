@@ -1,22 +1,44 @@
 {
   "warm": "npm ci",
   "warmProbe": "node_modules/.package-lock.json",
-  "platforms": ["darwin", "linux"],
-  "tools": ["node"],
+  "platforms": [
+    "darwin",
+    "linux"
+  ],
+  "tools": [
+    "node"
+  ],
   "secrets": {},
   "merge": {
-    "personPaths": [".github/**", ".claude/**", "CLAUDE.md", ".epics/*/epic.md", ".epics/*/decisions.md", ".epics/*/design/**"]
+    "personPaths": [
+      ".github/**",
+      ".claude/**",
+      "CLAUDE.md",
+      ".epics/*/epic.md",
+      ".epics/*/decisions.md",
+      ".epics/*/design/**"
+    ]
   },
-  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
-  "releasePrep": { "via": "router" },
+  "releasePr": {
+    "workflow": "shipyard-release.yml",
+    "base": "main",
+    "via": "router",
+    "autoMerge": true
+  },
+  "releasePrep": {
+    "via": "router"
+  },
   "chores": {
     "security-audit": {
-      "off": true
+      "when": "mon week 3",
+      "areas": [
+        "SQL queries run against the user's Steampipe database (src/tools/steampipe_query.ts, src/services/database.ts)",
+        "database connection settings and credentials (src/services/database-config.ts)",
+        "plugin and table lookups (src/tools/steampipe_plugin_*.ts, src/tools/steampipe_table_*.ts)",
+        "server start-up, resources and prompts (src/index.ts, src/resources, src/prompts)"
+      ]
     },
     "secret-scan": {
-      "off": true
-    },
-    "dependencies": {
       "off": true
     }
   }
