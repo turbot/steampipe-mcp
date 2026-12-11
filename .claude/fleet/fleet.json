@@ -1,0 +1,14 @@
+{
+  "secrets": {},
+  "chores": {
+    "security-audit": {
+      "off": true
+    },
+    "secret-scan": {
+      "off": true
+    },
+    "dependencies": {
+      "off": true
+    }
+  }
+}
