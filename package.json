@@ -38,7 +38,7 @@
     "turbot-pipes"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.6.1",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "ajv": "^8.17.1",
     "pg": "^8.11.3",
     "pg-types": "^4.0.2"

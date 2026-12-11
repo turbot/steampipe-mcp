@@ -13,7 +13,7 @@ type ResourceHandler = (db: DatabaseService) => Promise<{
   }>;
 }>;
 
-export const resource: Resource & { handler: ResourceHandler } = {
+export const resource: Resource & { type: string; handler: ResourceHandler } = {
   uri: "steampipe://status",
   name: "status",
   type: "status",

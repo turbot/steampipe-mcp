@@ -2,6 +2,7 @@
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { ServerCapabilities } from "@modelcontextprotocol/sdk/types.js";
 import { DatabaseService } from "./services/database.js";
 import { configureTypeParser } from "./services/database-config.js";
 import { setupTools, tools } from "./tools/index.js";
@@ -78,14 +79,15 @@ export async function startServer(port: number = 27123) {
     // Initialize server
     logger.info('Creating MCP server instance...');
     const serverStartTime = Date.now();
-    const server = new Server(SERVER_INFO, {
-      capabilities: {
-        tools,
-        prompts: promptCapabilities.prompts,
-        resources: resourceCapabilities.resources,
-        resourceTemplates: resourceTemplateCapabilities.resourceTemplates
-      },
-    });
+    // The capabilities keep the shape this server has always sent: tools, resources
+    // and resource templates are keyed by name, which the SDK's types no longer allow.
+    const capabilities = {
+      tools,
+      prompts: promptCapabilities.prompts,
+      resources: resourceCapabilities.resources,
+      resourceTemplates: resourceTemplateCapabilities.resourceTemplates
+    } as unknown as ServerCapabilities;
+    const server = new Server(SERVER_INFO, { capabilities });
     logger.info(`MCP server instance created (took ${Date.now() - serverStartTime}ms)`);
 
     // Initialize handlers
