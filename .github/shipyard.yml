@@ -1,0 +1,11 @@
+# How steampipe-mcp releases, through the shared router (.github/workflows/shipyard-release.yml). It is an npm package:
+# the merge of the approved release PR builds @turbot/steampipe-mcp again at the merge commit, publishes it to npm from
+# the `release` environment with npm's trusted publishing (no token), then tags it and publishes the GitHub Release
+# with the packed .tgz.
+kind: npm-package
+ask:
+  channel: "#steampipe"
+# What is not in the npm package and changes nothing users get.
+notShipped:
+  - .github/
+  - .gitignore
