@@ -1,0 +1,61 @@
+# .claude/fleet/gates.yml — turbot/steampipe-mcp
+#
+# What a change must run and show before an agent's PR counts as done.
+# `fleet gates owed` matches the changed paths to the kinds below and lists every
+# check, proof and skill they owe. Every key is described in the fleet kit's GATES.md.
+#
+# The repo is one TypeScript MCP server (src/), built with tsc into dist/ and
+# published to npm as @turbot/steampipe-mcp. Its tools query a Steampipe database:
+# a local Steampipe service or a Turbot Pipes workspace.
+#
+# Left out, on purpose:
+# - `npm test`: package.json has no test script and the repo has no test suite yet.
+#   For that reason `code` and `deps` show `output` and owe no fail-first (`failfirst: none`).
+#   When a suite lands, add a check that runs it, make `code` show `test`, and drop
+#   its `failfirst: none`.
+# - a separate typecheck (`npx tsc --noEmit`): it passes, but `build` runs the same
+#   `tsc` on the same tsconfig.json, so a second check would only repeat it.
+# - any check that calls a tool: every tool queries a live Steampipe database.
+
+ci_is_proof: false          # the repo's PR checks are code scanning only; runs prove things locally
+
+never_run:                  # a run must never execute these: each publishes or reaches a live system
+  - npm publish             # publishes @turbot/steampipe-mcp to the npm registry
+  - npm start               # runs the server for a client; its tools query the Steampipe database it points at
+  - npm run start           # the same as `npm start`
+  - npx @modelcontextprotocol/inspector   # the README's dev tool: serves a UI whose tool calls query the database
+  - steampipe               # the Steampipe CLI: its service and queries reach live cloud and SaaS accounts
+  # `node dist/index.js` is not listed: `smoke` sends it only `initialize` and `tools/list`,
+  # which open no database connection, and points it at a closed local port in case one did.
+
+checks:                     # cost is a rough guess in minutes
+  build:                    # tsc (strict, the full typecheck) into dist/, then marks dist/index.js executable
+    run: npm run build
+    cost: 1
+    inputs: ["src/**", "tsconfig.json"]
+  smoke:                    # builds, starts the server over stdio, asks for its tools, prints their names; fails on none
+    run: >-
+      npm run build >/dev/null &&
+      printf '%s\n'
+      '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"fleet-gate","version":"0"}}}'
+      '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+      | STEAMPIPE_MCP_LOG_LEVEL=silent STEAMPIPE_MCP_WORKSPACE_DATABASE=postgresql://gate@127.0.0.1:1/none node dist/index.js
+      | node -e 'const r=require("fs").readFileSync(0,"utf8").split("\n").filter(Boolean).map((l)=>JSON.parse(l)).find((m)=>m.id===2); const n=((r&&r.result&&r.result.tools)||[]).map((x)=>x.name); if(!n.length||!n.every(Boolean))throw new Error("tools/list gave no named tools: "+JSON.stringify(r)); console.log(n.join("\n"))'
+    cost: 1
+    inputs: ["src/**", "tsconfig.json"]
+
+kinds:
+  code:                     # the server: every tool, prompt and resource
+    paths: ["src/**", "tsconfig.json"]
+    checks: [build, smoke]
+    show: [output]          # the smoke output, or a command's output that proves the change
+    failfirst: none         # no test suite to show red yet (see the top of this file)
+  deps:
+    paths: ["package.json", "package-lock.json"]
+    checks: [build, smoke]
+    show: [output]
+    failfirst: none
+  docs:                     # prose, licence, ignore rules and the fleet's own files
+    paths: ["**/*.md", "LICENSE", ".gitignore", ".claude/**"]
+    show: [none]

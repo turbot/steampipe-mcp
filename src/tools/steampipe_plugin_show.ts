@@ -1,8 +1,8 @@
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import type { DbTool } from "./index.js";
 import { logger } from "../services/logger.js";
 import { DatabaseService } from "../services/database.js";
 
-export const tool: Tool = {
+export const tool: DbTool = {
   name: "steampipe_plugin_show",
   description: "Get details for a specific Steampipe plugin installation, including version, memory limits, and configuration.",
   inputSchema: {

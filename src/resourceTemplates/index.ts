@@ -3,7 +3,7 @@ import { ListResourceTemplatesRequestSchema, type ResourceTemplate } from "@mode
 import { logger } from "../services/logger.js";
 
 // Register all available resource templates
-const resourceTemplates: ResourceTemplate[] = [];
+const resourceTemplates: Array<ResourceTemplate & { uri?: string; type?: string }> = [];
 
 // Export resource templates for server capabilities
 export const resourceTemplateCapabilities = {

@@ -1,8 +1,8 @@
 import { DatabaseService } from "../services/database.js";
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import type { DbTool } from "./index.js";
 import { logger } from "../services/logger.js";
 
-export const tool: Tool = {
+export const tool: DbTool = {
   name: "steampipe_table_list",
   description: "List all available Steampipe tables. Use schema and filter parameters to narrow down results.",
   inputSchema: {

@@ -16,7 +16,7 @@ const Ajv = AjvModule.default || AjvModule;
 const ajv = new Ajv();
 
 // Define tool type
-type DbTool = Tool & {
+export type DbTool = Tool & {
   handler: (db: DatabaseService, args: any) => Promise<ServerResult>;
 };
 

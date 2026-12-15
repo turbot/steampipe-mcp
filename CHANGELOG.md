@@ -1,3 +1,18 @@
+## [0.2.0] - 2026-12-15
+
+### Before you upgrade
+
+- Requires Node.js 20 or later. Node.js 18 is no longer supported. (#21)
+  - Update needs: Use Node.js 20 or later before you update.
+
+### Security
+
+- Updates the MCP SDK from 1.7 to 1.32 and moves six other dependencies to versions that fix known security issues. (#17)
+
+### Improvements
+
+- The npm package now links to its GitHub repository. (#23)
+
 ## v0.1.2 [2024-05-19]
 
 _What's new_
