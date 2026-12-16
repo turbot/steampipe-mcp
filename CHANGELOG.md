@@ -1,3 +1,14 @@
+## [0.3.0] - 2026-12-16
+
+### Before you upgrade
+
+- The package now states that it needs Node.js 22 or later, the oldest Node.js line still maintained. (#33)
+  - Update needs: Use Node.js 22 or later before you update.
+
+### Security
+
+- `steampipe_query` runs one SQL statement per call, and a call with more than one statement gets a clear error instead of an invalid response. (#35)
+
 ## [0.2.0] - 2026-12-15
 
 ### Before you upgrade
