@@ -14,7 +14,7 @@ Works with both local [Steampipe](https://steampipe.io/downloads) installations 
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v20 or higher (includes `npx`)
+- [Node.js](https://nodejs.org/) v22 or higher (includes `npx`). The minimum moves up when a Node.js line reaches end of life.
 - For local use: [Steampipe](https://steampipe.io/downloads) installed and running (`steampipe service start`)
 - For Turbot Pipes: A [Turbot Pipes](https://turbot.com/pipes) workspace and connection string
 
