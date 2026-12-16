@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  # Node 22 is the oldest Node.js line still maintained, the floor package.json states, and the one the release
+  # Node 22 is the oldest Node.js line still maintained, and the one the release
   # build uses. Node 26 is the newest LTS line. The smoke starts the server over stdio, asks for its
   # tools and fails when it lists none. It sends only `initialize` and `tools/list`, which open no database
   # connection, and points the server at a closed local port in case one did.
