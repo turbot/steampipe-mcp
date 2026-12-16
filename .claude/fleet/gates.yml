@@ -59,3 +59,6 @@ kinds:
   docs:                     # prose, licence, ignore rules and the fleet's own files
     paths: ["**/*.md", "LICENSE", ".gitignore", ".claude/**"]
     show: [none]
+  ci:                       # the repo's CI and release wiring: workflows and the Shipyard release file
+    paths: [".github/**"]   # nothing here is in the npm package, and no local command runs a workflow
+    show: [none]            # nothing to run or show locally; only test-pr.yml runs from a PR's own copy
