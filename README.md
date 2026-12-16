@@ -112,8 +112,8 @@ Remember to:
 - **steampipe_query**
   - Query cloud and security logs with SQL.
   - For best performance: use CTEs instead of joins, limit columns requested.
-  - All queries are read-only and use PostgreSQL syntax.
-  - Input: `sql` (string): The SQL query to execute using PostgreSQL syntax
+  - All queries are read-only and use PostgreSQL syntax. Send one statement per call.
+  - Input: `sql` (string): One SQL statement to execute using PostgreSQL syntax
 
 - **steampipe_table_list**
   - List all available Steampipe tables.
