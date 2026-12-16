@@ -6,7 +6,7 @@ export const tool: DbTool = {
   name: "steampipe_query",
   description: `Query cloud infrastructure, SaaS, APIs, code and more with SQL.
   
-  Queries are read-only and must use PostgreSQL syntax. 
+  Send one read-only statement per call, in PostgreSQL syntax.
 
   For best performance: limit columns requested, use materialized CTEs instead
   of joins. Trust the search path unless sure you need to specify a schema.
@@ -18,7 +18,7 @@ export const tool: DbTool = {
     properties: {
       sql: {
         type: "string",
-        description: "The SQL query to execute. Must use PostgreSQL syntax and be read-only."
+        description: "One SQL statement to execute, in PostgreSQL syntax. It must be read-only."
       }
     },
     required: ["sql"],
