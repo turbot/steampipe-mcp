@@ -2,6 +2,10 @@
   "name": "@turbot/steampipe-mcp",
   "version": "0.1.2",
   "description": "Steampipe MCP server to query cloud infrastructure, SaaS, code and more with SQL using AI.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/turbot/steampipe-mcp.git"
+  },
   "license": "Apache-2.0",
   "author": "Turbot HQ, Inc",
   "homepage": "https://github.com/turbot/steampipe-mcp",
@@ -17,12 +21,11 @@
     "build": "tsc && shx chmod +x dist/index.js",
     "clean": "rm -rf dist",
     "prepare": "npm run build",
-    "prepublishOnly": "npm run clean && npm run build",
     "watch": "tsc --watch",
     "start": "node dist/index.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20"
   },
   "publishConfig": {
     "access": "public"

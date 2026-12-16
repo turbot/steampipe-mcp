@@ -1,0 +1,55 @@
+# The test for a PR into develop. The develop branch rule requires the `test-pr` check.
+#
+# `test-pr` is a plain job of this file, not a call to another workflow: GitHub would name a called
+# job's check `test-pr / <job>`. It always runs (`if: always()`), because a job skipped by its `if:`
+# reports success to a required check. It fails when a job it needs failed or was cancelled. Its
+# `needs` lists every other job here, so a new check joins the gate by being listed there.
+
+name: test-pr
+
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The release build uses Node 22, so this does too. The smoke starts the server over stdio, asks for its
+  # tools and fails when it lists none. It sends only `initialize` and `tools/list`, which open no database
+  # connection, and points the server at a closed local port in case one did.
+  build:
+    name: build and smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: smoke
+        env:
+          STEAMPIPE_MCP_LOG_LEVEL: silent
+          STEAMPIPE_MCP_WORKSPACE_DATABASE: postgresql://gate@127.0.0.1:1/none
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test-pr","version":"0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | node dist/index.js \
+            | node -e 'const r=require("fs").readFileSync(0,"utf8").split("\n").filter(Boolean).map((l)=>JSON.parse(l)).find((m)=>m.id===2); const n=((r&&r.result&&r.result.tools)||[]).map((x)=>x.name); if(!n.length||!n.every(Boolean))throw new Error("tools/list gave no named tools: "+JSON.stringify(r)); console.log(n.join("\n"))'
+
+  test-pr:
+    name: test-pr
+    if: always()
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = false ] || exit 1
