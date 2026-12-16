@@ -14,7 +14,7 @@ Works with both local [Steampipe](https://steampipe.io/downloads) installations 
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v20 or higher (includes `npx`)
+- [Node.js](https://nodejs.org/) v22 or higher (includes `npx`). The minimum moves up when a Node.js line reaches end of life.
 - For local use: [Steampipe](https://steampipe.io/downloads) installed and running (`steampipe service start`)
 - For Turbot Pipes: A [Turbot Pipes](https://turbot.com/pipes) workspace and connection string
 
@@ -112,8 +112,8 @@ Remember to:
 - **steampipe_query**
   - Query cloud and security logs with SQL.
   - For best performance: use CTEs instead of joins, limit columns requested.
-  - All queries are read-only and use PostgreSQL syntax.
-  - Input: `sql` (string): The SQL query to execute using PostgreSQL syntax
+  - All queries are read-only and use PostgreSQL syntax. Send one statement per call.
+  - Input: `sql` (string): One SQL statement to execute using PostgreSQL syntax
 
 - **steampipe_table_list**
   - List all available Steampipe tables.

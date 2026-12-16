@@ -8,14 +8,13 @@
 # published to npm as @turbot/steampipe-mcp. Its tools query a Steampipe database:
 # a local Steampipe service or a Turbot Pipes workspace.
 #
+# The tests (test/*.test.mjs) run the built server against PGlite, a Postgres that runs
+# inside the test process, so they need no live database and no secret.
+#
 # Left out, on purpose:
-# - `npm test`: package.json has no test script and the repo has no test suite yet.
-#   For that reason `code` and `deps` show `output` and owe no fail-first (`failfirst: none`).
-#   When a suite lands, add a check that runs it, make `code` show `test`, and drop
-#   its `failfirst: none`.
 # - a separate typecheck (`npx tsc --noEmit`): it passes, but `build` runs the same
 #   `tsc` on the same tsconfig.json, so a second check would only repeat it.
-# - any check that calls a tool: every tool queries a live Steampipe database.
+# - any check that calls a tool against a live database: only the tests call tools, on PGlite.
 
 ci_is_proof: false          # the repo's PR checks are code scanning only; runs prove things locally
 
@@ -44,18 +43,24 @@ checks:                     # cost is a rough guess in minutes
       | node -e 'const r=require("fs").readFileSync(0,"utf8").split("\n").filter(Boolean).map((l)=>JSON.parse(l)).find((m)=>m.id===2); const n=((r&&r.result&&r.result.tools)||[]).map((x)=>x.name); if(!n.length||!n.every(Boolean))throw new Error("tools/list gave no named tools: "+JSON.stringify(r)); console.log(n.join("\n"))'
     cost: 1
     inputs: ["src/**", "tsconfig.json"]
+  test:                     # builds, then runs test/*.test.mjs against PGlite on a local port
+    run: npm test
+    cost: 1
+    inputs: ["src/**", "test/**", "tsconfig.json", "package.json", "package-lock.json"]
 
 kinds:
   code:                     # the server: every tool, prompt and resource
-    paths: ["src/**", "tsconfig.json"]
-    checks: [build, smoke]
-    show: [output]          # the smoke output, or a command's output that proves the change
-    failfirst: none         # no test suite to show red yet (see the top of this file)
+    paths: ["src/**", "test/**", "tsconfig.json"]
+    checks: [build, smoke, test]
+    show: [test]            # a test for the change, happy and unhappy path
   deps:
     paths: ["package.json", "package-lock.json"]
-    checks: [build, smoke]
+    checks: [build, smoke, test]
     show: [output]
     failfirst: none
   docs:                     # prose, licence, ignore rules and the fleet's own files
     paths: ["**/*.md", "LICENSE", ".gitignore", ".claude/**"]
     show: [none]
+  ci:                       # the repo's CI and release wiring: workflows and the Shipyard release file
+    paths: [".github/**"]   # nothing here is in the npm package, and no local command runs a workflow
+    show: [none]            # nothing to run or show locally; only test-pr.yml runs from a PR's own copy

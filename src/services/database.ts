@@ -1,10 +1,7 @@
-import { execSync } from "child_process";
-import { resolve } from "path";
-import { existsSync } from "fs";
 import { logger } from "./logger.js";
 import pkg from 'pg';
-const { Client, Pool } = pkg;
-import type { Pool as PoolType, PoolClient } from 'pg';
+const { Pool } = pkg;
+import type { Pool as PoolType, PoolClient, QueryConfig } from 'pg';
 
 export interface DatabaseConfig {
   connectionString: string;
@@ -227,8 +224,11 @@ export class DatabaseService {
         // Start a read-only transaction
         await client.query('BEGIN TRANSACTION READ ONLY');
         
-        // Execute the query within the transaction
-        const result = await client.query(query, params);
+        // Execute the query within the transaction. The extended query protocol takes
+        // one statement only, so each call runs exactly one statement inside the
+        // read-only transaction. pg has queryMode from 8.12; @types/pg does not declare it.
+        const config: QueryConfig & { queryMode: 'extended' } = { text: query, values: params, queryMode: 'extended' };
+        const result = await client.query(config);
         
         // Commit the transaction
         await client.query('COMMIT');
@@ -248,6 +248,9 @@ export class DatabaseService {
       // Enhance query error messages
       if (error instanceof Error) {
         const msg = error.message.toLowerCase();
+        if (msg.includes('cannot insert multiple commands into a prepared statement')) {
+          throw new Error('Send one SQL statement per call. This query has more than one statement.');
+        }
         if (msg.includes('syntax error')) {
           throw new Error(`SQL syntax error: ${error.message}`);
         }
