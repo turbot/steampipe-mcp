@@ -16,11 +16,16 @@ permissions:
   contents: read
 
 jobs:
-  # The release build uses Node 22, so this does too. The smoke starts the server over stdio, asks for its
+  # Node 22 is the oldest Node.js line still maintained, the floor package.json states, and the one the release
+  # build uses. Node 26 is the newest LTS line. The smoke starts the server over stdio, asks for its
   # tools and fails when it lists none. It sends only `initialize` and `tools/list`, which open no database
   # connection, and points the server at a closed local port in case one did.
   build:
-    name: build, test and smoke
+    name: build, test and smoke (Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm run build
       # The release candidate runs `npm test` when package.json has a test script, so this does too.
