@@ -29,15 +29,15 @@ A local process that an AI assistant starts over stdio. It has five tools (`stea
 
 The model can send any SQL it likes. The server does not parse it.
 
-- **Control:** `DatabaseService.executeQuery` (`src/services/database.ts`) runs every call as one statement, on the extended query protocol, inside `BEGIN TRANSACTION READ ONLY`. Postgres refuses a write in that transaction. The extended protocol takes one statement, so a `COMMIT`, `ROLLBACK` or `SET TRANSACTION READ WRITE` stacked before a write is refused, and so is a second statement. `test/read-only.test.mjs` replays each of these against a real Postgres.
+- **Control:** `DatabaseService.executeQuery` (`src/services/database.ts`) runs every call as one statement, on the extended query protocol, inside `BEGIN TRANSACTION READ ONLY`. Postgres refuses a write to a table, a temporary table or a view in that transaction. The extended protocol takes one statement, so a `COMMIT`, `ROLLBACK` or `SET TRANSACTION READ WRITE` stacked before a write is refused as a second statement. A statement sent on its own that tries to turn read-only off does not carry over to the next call. `test/read-only.test.mjs` replays each of these against a real Postgres.
 - **Control:** `steampipe_table_list`, `steampipe_table_show` and `steampipe_plugin_show` pass `schema`, `filter` and `name` as bound parameters (`$1`, `$2`). They never join them into the SQL text.
-- **Limit:** the database role is the real limit on what can be read. The server does not narrow it. A query can read every table the role can read.
-- **Limit:** a read-only transaction does not stop a long or costly read. The server sets `statement_timeout` of 120 seconds with one `SET` on the connection that checks the pool, not on every pooled connection. It sets no row or size limit on a result.
+- **Limit:** the database role is the real limit on what can be read and done. The server does not narrow it. A query can read every table the role can read. A read-only transaction stops writes to tables, not every side effect: a role with superuser or file-write rights can still write a file on the database host with one `COPY ... TO` statement. Connect with an ordinary role, never a superuser.
+- **Limit:** a read-only transaction does not stop a long or costly read. The server sets `statement_timeout` of 120 seconds with one `SET` on the connection that checks the pool, not on every pooled connection, and a query can change it for its own connection with `SET statement_timeout`. It sets no row or size limit on a result.
 - **Limit:** the server does not ask the user before it runs a query. Per-call approval is the assistant's.
 
 ### 2. Server to the database
 
-- **Control:** the pool opens its connections with the connection string as given. A `sslmode` of `require`, `verify-ca` or `verify-full` turns on certificate verification (`rejectUnauthorized: true`).
+- **Control:** the pool opens its connections with the connection string as given. A `sslmode` of `require`, `verify-ca` or `verify-full` turns on certificate verification in the server's TLS options.
 - **Gap:** when the connection string has no `sslmode`, the server encrypts but accepts any certificate (`rejectUnauthorized: false`). That suits a local Steampipe service with a self-signed certificate. It also applies to a remote host, so someone on the path could present their own certificate and read the password and the data. Tracked in #43.
 - **Limit:** the password is in the connection string, in the assistant's config file and in the process arguments when it is given as an argument. Anyone who can read either has it. The server does not store it elsewhere.
 
@@ -53,7 +53,7 @@ What the server returns, the model reads, and the model's provider may keep.
 
 ### 4. The model's view of the data
 
-Text in rows is data. The server cannot tell it from an instruction, and the model can follow one. The limit this places on the damage is boundary 1: the model can only read, and only what the role can read. It cannot write through this server, but it can put data it read into its own next tool call, its answer or any other tool the assistant gives it. The assistant and the user hold that boundary, not this server.
+Text in rows is data. The server cannot tell it from an instruction, and the model can follow one. The limit this places on the damage is boundary 1: the model can write no table through this server, and it can read only what the role can read. It can put data it read into its own next tool call, its answer or any other tool the assistant gives it. The assistant and the user hold that boundary, not this server.
 
 ### 5. Logs
 
