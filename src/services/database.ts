@@ -11,6 +11,33 @@ export interface DatabaseConnectionInfo {
   connectionString: string;
 }
 
+// A password given as a parameter, in a query string (`?password=x&...`) or in the
+// keyword/value form (`password=x host=...`, `password='x y'`).
+const PASSWORD_PARAMETER = /(^|[?&;\s])([^=&?;\s]*password)\s*=\s*('(?:\\.|[^'\\])*'|[^&#\s]*)/gi;
+
+/**
+ * Mask the value of every query-string parameter whose name ends in "password".
+ * The name is decoded first, as pg reads it, so an encoded name is caught too.
+ * Every other parameter keeps its text as it was.
+ */
+function maskPasswordQuery(search: string): string {
+  if (!search || search === '?') {
+    return search;
+  }
+  const pairs = search.slice(1).split('&').map(pair => {
+    const eq = pair.indexOf('=');
+    const rawName = eq === -1 ? pair : pair.slice(0, eq);
+    let name = rawName;
+    try {
+      name = decodeURIComponent(rawName.replace(/\+/g, ' '));
+    } catch {
+      // Leave a name that is not valid percent-encoding as it is
+    }
+    return /password$/i.test(name.trim()) ? `${rawName}=****` : pair;
+  });
+  return `?${pairs.join('&')}`;
+}
+
 export class DatabaseService {
   private static instance: DatabaseService | null = null;
   private pool: PoolType | null = null;
@@ -19,7 +46,9 @@ export class DatabaseService {
   private config: DatabaseConfig;
 
   /**
-   * Sanitize a connection string by removing sensitive information
+   * Sanitize a connection string by removing sensitive information: the password in
+   * the user info and any parameter whose name ends in "password" (password,
+   * sslpassword), which pg also reads from the query string.
    */
   private sanitizeConnectionString(connectionString: string): string {
     try {
@@ -27,10 +56,16 @@ export class DatabaseService {
       const url = new URL(connectionString);
       // Remove password if present
       url.password = url.password ? '****' : '';
+      const search = maskPasswordQuery(url.search);
+      if (search !== url.search) {
+        url.search = search;
+      }
       return url.toString();
     } catch (e) {
       // If URL parsing fails, do basic sanitization
-      return connectionString.replace(/:[^:@]+@/, ':****@');
+      return connectionString
+        .replace(/:[^:@]+@/, ':****@')
+        .replace(PASSWORD_PARAMETER, '$1$2=****');
     }
   }
 
@@ -69,6 +104,13 @@ export class DatabaseService {
 
   get configConnectionString(): string {
     return this.config.connectionString;
+  }
+
+  /**
+   * The configured connection string with its passwords masked, safe to show
+   */
+  get redactedConnectionString(): string {
+    return this.sanitizeConnectionString(this.config.connectionString);
   }
 
   /**

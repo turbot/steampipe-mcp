@@ -152,7 +152,7 @@ Remember to:
 - **status**
   - Represents the current state of the Steampipe connection
   - Properties include:
-    - connection_string: The current database connection string
+    - connection_string: The current database connection string, with any password masked as `****`
     - status: The connection state (connected/disconnected)
 
 This resource enables AI tools to check and verify the connection status to your Steampipe instance.
