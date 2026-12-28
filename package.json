@@ -23,7 +23,7 @@
     "prepare": "npm run build",
     "watch": "tsc --watch",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test test/read-only.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=22"
