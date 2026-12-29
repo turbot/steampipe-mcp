@@ -1,3 +1,9 @@
+## [0.3.1] - 2026-12-29
+
+### Security
+
+- The `steampipe://status` resource masks every password in the connection string it shows, including a `password` or `sslpassword` parameter. (#46)
+
 ## [0.3.0] - 2026-12-16
 
 ### Before you upgrade
