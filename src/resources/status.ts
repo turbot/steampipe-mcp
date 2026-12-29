@@ -19,8 +19,8 @@ export const resource: Resource & { type: string; handler: ResourceHandler } = {
   type: "status",
   description: "Get the current status of the Steampipe connection",
   handler: async (db: DatabaseService) => {
-    // Get the current config and connection state
-    const connectionString = db.configConnectionString;
+    // Get the current config, with its passwords masked, and connection state
+    const connectionString = db.redactedConnectionString;
     const isConnected = db.isConnected;
 
     return {
